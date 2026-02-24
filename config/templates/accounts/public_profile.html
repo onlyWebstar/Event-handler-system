@@ -1,0 +1,181 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ profile_user.get_full_name }} - EventTicker{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+
+    <!-- Profile Header -->
+    <div class="card mb-4 overflow-hidden">
+        <!-- Banner strip -->
+        <div style="height: 120px; background: linear-gradient(135deg, #6366f1, #8b5cf6);"></div>
+        <div class="card-body pt-0">
+            <div class="d-flex align-items-end gap-4 mb-3" style="margin-top: -50px;">
+                <!-- Avatar -->
+                <div class="flex-shrink-0">
+                    {% if profile_user.profile_picture %}
+                    <img src="{{ profile_user.profile_picture.url }}"
+                         class="rounded-circle border border-4 border-white shadow"
+                         style="width: 100px; height: 100px; object-fit: cover;">
+                    {% else %}
+                    <div class="rounded-circle border border-4 border-white shadow d-flex align-items-center
+                                justify-content-center bg-white"
+                         style="width: 100px; height: 100px;">
+                        <i class="fas fa-user-circle fa-5x" style="color: #6366f1;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <!-- Name & role -->
+                <div class="flex-grow-1 pb-1">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h2 class="mb-0 fw-bold">{{ profile_user.get_full_name }}</h2>
+                        {% if profile_user.is_host %}
+                        <span class="badge bg-success">
+                            <i class="fas fa-calendar-check me-1"></i>Event Host
+                        </span>
+                        {% if profile_user.host_profile.is_verified_host %}
+                        <span class="badge bg-primary">
+                            <i class="fas fa-check-circle me-1"></i>Verified
+                        </span>
+                        {% endif %}
+                        {% else %}
+                        <span class="badge bg-primary">
+                            <i class="fas fa-user me-1"></i>Attendee
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted mb-0">@{{ profile_user.username }}</p>
+                </div>
+            </div>
+
+            <!-- Bio & Details row -->
+            <div class="row g-4">
+                <div class="col-md-8">
+                    {% if profile_user.bio %}
+                    <p class="mb-3">{{ profile_user.bio }}</p>
+                    {% endif %}
+                    <div class="d-flex flex-wrap gap-3 text-muted small">
+                        {% if profile_user.city or profile_user.country %}
+                        <span>
+                            <i class="fas fa-map-marker-alt text-danger me-1"></i>
+                            {{ profile_user.city }}{% if profile_user.city and profile_user.country %}, {% endif %}{{ profile_user.country }}
+                        </span>
+                        {% endif %}
+                        <span>
+                            <i class="fas fa-calendar-alt text-primary me-1"></i>
+                            Member since {{ profile_user.date_joined|date:"F Y" }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Host organisation info -->
+                {% if profile_user.is_host %}
+                <div class="col-md-4">
+                    <div class="card bg-light border-0">
+                        <div class="card-body py-3">
+                            <h6 class="fw-bold mb-2">
+                                <i class="fas fa-building text-primary me-1"></i>Organisation
+                            </h6>
+                            <p class="mb-1 fw-semibold">{{ profile_user.host_profile.organization_name }}</p>
+                            <p class="text-muted small mb-0">
+                                {{ profile_user.host_profile.get_organization_type_display }}
+                            </p>
+                            {% if profile_user.host_profile.website %}
+                            <a href="{{ profile_user.host_profile.website }}"
+                               target="_blank" rel="noopener"
+                               class="text-primary small">
+                                <i class="fas fa-external-link-alt me-1"></i>Visit Website
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Host Events Section -->
+    {% if profile_user.is_host %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">
+            <i class="fas fa-calendar-alt text-primary me-2"></i>
+            Events by {{ profile_user.get_full_name|default:profile_user.username }}
+        </h4>
+        <span class="badge bg-primary rounded-pill fs-6">{{ events.count }}</span>
+    </div>
+
+    {% if events %}
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-md-4">
+            <div class="card event-card h-100">
+                {% if event.banner_image %}
+                <img src="{{ event.banner_image.url }}" class="card-img-top" alt="{{ event.title }}">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                     style="height: 200px;">
+                    <i class="fas fa-calendar fa-4x" style="color: #6366f1; opacity: 0.3;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-2 d-flex gap-1 flex-wrap">
+                        {% if event.category %}
+                        <span class="badge bg-primary rounded-pill">{{ event.category.name }}</span>
+                        {% endif %}
+                        {% if event.is_free %}
+                        <span class="badge bg-success rounded-pill">Free</span>
+                        {% endif %}
+                        <span class="badge rounded-pill
+                            {% if event.event_type == 'VIRTUAL' %}bg-info
+                            {% elif event.event_type == 'HYBRID' %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ event.get_event_type_display }}
+                        </span>
+                    </div>
+                    <h5 class="card-title">{{ event.title }}</h5>
+                    <p class="text-muted small flex-grow-1">
+                        <i class="fas fa-calendar text-primary me-1"></i>
+                        {{ event.start_datetime|date:"M d, Y · g:i A" }}<br>
+                        {% if event.event_type != 'VIRTUAL' %}
+                        <i class="fas fa-map-marker-alt text-danger me-1"></i>
+                        {{ event.venue_name }}{% if event.venue_name and event.city %}, {% endif %}{{ event.city }}
+                        {% else %}
+                        <i class="fas fa-laptop text-info me-1"></i> Online Event
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'events:detail' event.slug %}"
+                       class="btn btn-outline-primary w-100 mt-2">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">No published events yet</h5>
+            <p class="text-muted mb-0">Check back later for upcoming events from this host.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Attendee — no public events to show -->
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-ticket-alt fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">Attendee Profile</h5>
+            <p class="text-muted mb-4">This user attends events on EventTicker.</p>
+            <a href="{% url 'events:browse' %}" class="btn btn-primary">
+                <i class="fas fa-compass me-1"></i> Browse Events
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

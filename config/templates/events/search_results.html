@@ -1,0 +1,47 @@
+{% extends 'base/base.html' %}
+{% block title %}Search Results - EventTicker{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h1 class="mb-4">Search Results for "{{ query }}"</h1>
+    <p class="text-muted">Found {{ events.count }} event{% if events.count != 1 %}s{% endif %}</p>
+
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-md-3">
+            <div class="card event-card h-100">
+                <a href="{% url 'events:detail' event.slug %}">
+                    {% if favorite.event.banner_image %}
+                    <img src="{{ favorite.event.banner_image.url }}" class="card-img-top" alt="{{ favorite.event.title }}">
+                    {% else %}
+                    <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                        style="height: 200px;">
+                        <i class="fas fa-calendar fa-3x" style="color: #6366f1; opacity: 0.3;"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <span class="badge bg-primary mb-2">{{ event.category.name }}</span>
+                    <h6 class="card-title">{{ event.title|truncatewords:8 }}</h6>
+                    <p class="text-muted small">
+                        <i class="fas fa-calendar"></i> {{ event.start_datetime|date:"M d" }}<br>
+                        <i class="fas fa-map-marker-alt"></i> {{ event.city }}
+                    </p>
+                    <a href="{% url 'events:detail' event.slug %}" class="btn btn-sm btn-outline-primary w-100">
+                        View Event
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                <h4>No results found</h4>
+                <p class="text-muted">Try different keywords or browse all events</p>
+                <a href="{% url 'events:browse' %}" class="btn btn-primary">Browse All Events</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

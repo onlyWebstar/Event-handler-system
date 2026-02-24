@@ -1,0 +1,127 @@
+{% extends 'base/base.html' %}
+
+{% block title %}My Dashboard - EventTicker{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h1 class="mb-4">
+        <i class="fas fa-dashboard"></i> Welcome, {{ user.first_name }}!
+    </h1>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-ticket fa-3x mb-2"></i>
+                    <h3>{{ tickets.count }}</h3>
+                    <p class="mb-0">My Tickets</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-check fa-3x mb-2"></i>
+                    <h3>{{ upcoming_events }}</h3>
+                    <p class="mb-0">Upcoming Events</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-heart fa-3x mb-2"></i>
+                    <h3>{{ user.favorites.count }}</h3>
+                    <p class="mb-0">Favorites</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Tickets -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-ticket"></i> My Recent Tickets</h4>
+            <a href="{% url 'tickets:my_tickets' %}" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="card-body">
+            {% if tickets %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Ticket Type</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'events:detail' ticket.event.slug %}">
+                                    {{ ticket.event.title }}
+                                </a>
+                            </td>
+                            <td>{{ ticket.ticket_type.name }}</td>
+                            <td>{{ ticket.event.start_datetime|date:"M d, Y" }}</td>
+                            <td>
+                                {% if ticket.status == 'ACTIVE' %}
+                                <span class="badge bg-success">Active</span>
+                                {% elif ticket.status == 'USED' %}
+                                <span class="badge bg-info">Used</span>
+                                {% elif ticket.status == 'CANCELLED' %}
+                                <span class="badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'tickets:detail' ticket.id %}" class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-ticket fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No tickets yet</h5>
+                <p class="text-muted">Browse events and get your first ticket!</p>
+                <a href="{% url 'events:browse' %}" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Browse Events
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-compass fa-3x text-primary mb-3"></i>
+                    <h5>Discover Events</h5>
+                    <p class="text-muted">Find exciting events happening near you</p>
+                    <a href="{% url 'events:browse' %}" class="btn btn-primary">Browse Events</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-heart fa-3x text-danger mb-3"></i>
+                    <h5>My Favorites</h5>
+                    <p class="text-muted">View your saved favorite events</p>
+                    <a href="{% url 'events:favorites' %}" class="btn btn-danger">View Favorites</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

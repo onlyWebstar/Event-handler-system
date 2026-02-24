@@ -1,0 +1,106 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Sign Up as Host - EventTicker{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-calendar-plus fa-3x text-success mb-3"></i>
+                        <h2>Create Host Account</h2>
+                        <p class="text-muted">Start creating and managing events</p>
+                    </div>
+
+                    <form method="post" action="{% url 'accounts:register_host' %}">
+                        {% csrf_token %}
+                        
+                        <h5 class="mb-3">Personal Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username *</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">Password *</label>
+                                <input type="password" class="form-control" id="password" name="password" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="password_confirm" class="form-label">Confirm Password *</label>
+                                <input type="password" class="form-control" id="password_confirm" name="password_confirm" required>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">Organization Details</h5>
+                        
+                        <div class="mb-3">
+                            <label for="organization_name" class="form-label">Organization Name *</label>
+                            <input type="text" class="form-control" id="organization_name" name="organization_name" 
+                                   placeholder="Your company or organization name" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="organization_type" class="form-label">Organization Type *</label>
+                            <select class="form-select" id="organization_type" name="organization_type" required>
+                                <option value="">Select type...</option>
+                                <option value="INDIVIDUAL">Individual</option>
+                                <option value="COMPANY">Company</option>
+                                <option value="NON_PROFIT">Non-Profit Organization</option>
+                                <option value="COMMUNITY">Community Group</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#">Terms of Service</a>, <a href="#">Privacy Policy</a>, 
+                                and <a href="#">Host Agreement</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 mb-3">
+                            <i class="fas fa-calendar-plus"></i> Create Host Account
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="mb-2">Already have an account?</p>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary">
+                            Login Instead
+                        </a>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{% url 'accounts:register' %}" class="text-muted small">
+                            ← Back to registration options
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

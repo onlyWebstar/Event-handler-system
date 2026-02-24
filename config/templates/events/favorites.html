@@ -1,0 +1,60 @@
+{% extends 'base/base.html' %}
+{% block title %}My Favorites - EventTicker{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h1 class="mb-4"><i class="fas fa-heart text-danger"></i> My Favorite Events</h1>
+
+    <div class="row g-4">
+        {% for favorite in favorites %}
+        <div class="col-md-4">
+            <div class="card event-card h-100">
+                <a href="{% url 'events:detail' favorite.event.slug %}" class="text-decoration-none">
+                    {% if favorite.event.banner_image %}
+                    <img src="{{ favorite.event.banner_image.url }}" class="card-img-top" alt="{{ favorite.event.title }}">
+                    {% else %}
+                    <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                        style="height: 200px;">
+                        <i class="fas fa-calendar fa-3x" style="color: #6366f1; opacity: 0.3;"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <span class="badge bg-primary mb-2">{{ favorite.event.category.name }}</span>
+                    <h5 class="card-title">
+                        <a href="{% url 'events:detail' favorite.event.slug %}" class="text-decoration-none text-dark">
+                            {{ favorite.event.title }}
+                        </a>
+                    </h5>
+                    <p class="text-muted small">
+                        <i class="fas fa-calendar"></i> {{ favorite.event.start_datetime|date:"M d, Y" }}<br>
+                        <i class="fas fa-map-marker-alt"></i> {{ favorite.event.city }}
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'events:detail' favorite.event.slug %}" class="btn btn-primary btn-sm">
+                            View Event
+                        </a>
+                        <form method="post" action="{% url 'events:toggle_favorite' favorite.event.slug %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                <i class="fas fa-heart-broken"></i> Remove
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="far fa-heart fa-5x text-muted mb-3"></i>
+                <h4>No favorites yet</h4>
+                <p class="text-muted">Start adding events to your favorites!</p>
+                <a href="{% url 'events:browse' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-compass"></i> Browse Events
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

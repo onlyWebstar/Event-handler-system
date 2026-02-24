@@ -1,0 +1,147 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Home - EventTicker{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">Discover Amazing Events</h1>
+        <p class="lead mb-4">Find concerts, workshops, conferences, and more happening near you</p>
+        
+        <!-- Search Box -->
+        <form action="{% url 'events:search' %}" method="get" class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="search-box">
+                    <div class="input-group">
+                        <input type="text" name="q" class="form-control border-0" 
+                               placeholder="Search for events, venues, or categories..." required>
+                        <button class="btn btn-primary px-4" type="submit">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<section class="container mb-5">
+    <h2 class="text-center mb-4">Browse by Category</h2>
+    <div class="row g-4">
+        {% for category in categories %}
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'events:category' category.slug %}" class="text-decoration-none">
+                <div class="card text-center p-4">
+                    <div style="font-size: 2rem; color: #6366f1;" class="mb-3"><i class="{{ category.icon }}"></i></div>
+                    <h5 class="card-title">{{ category.name }}</h5>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Events -->
+{% if featured_events %}
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Featured Events</h2>
+        <a href="{% url 'events:browse' %}" class="btn btn-outline-primary">View All</a>
+    </div>
+    <div class="row g-4">
+        {% for event in featured_events %}
+        <div class="col-md-4">
+            <div class="card event-card">
+                {% if event.banner_image %}
+                <img src="{{ event.banner_image.url }}" class="card-img-top" alt="{{ event.title }}">
+                {% else %}
+                <img src="https://via.placeholder.com/400x200?text=Event+Image" class="card-img-top" alt="{{ event.title }}">
+                {% endif %}
+                <div class="card-body">
+                    <div class="mb-2">
+                        <span class="badge bg-primary">{{ event.category.name }}</span>
+                        {% if event.is_free %}
+                        <span class="badge bg-success">Free</span>
+                        {% endif %}
+                    </div>
+                    <h5 class="card-title">{{ event.title }}</h5>
+                    <p class="text-muted">
+                        <i class="fas fa-calendar"></i> {{ event.start_datetime|date:"M d, Y" }}<br>
+                        <i class="fas fa-map-marker-alt"></i> {{ event.city }}, {{ event.country }}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        {% if not event.is_free %}
+                        <span class="fw-bold text-primary">From ${{ event.min_price }}</span>
+                        {% else %}
+                        <span class="fw-bold text-success">FREE</span>
+                        {% endif %}
+                        <a href="{% url 'events:detail' event.slug %}" class="btn btn-sm btn-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Upcoming Events -->
+
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Upcoming Events</h2>
+        <a href="{% url 'events:browse' %}" class="btn btn-outline-primary">View All</a>
+    </div>
+    <div class="row g-4">
+        {% for event in upcoming_events %}
+        <div class="col-md-3 col-sm-6">
+            <div class="card event-card">
+                {% if favorite.event.banner_image %}
+                <img src="{{ favorite.event.banner_image.url }}" class="card-img-top" alt="{{ favorite.event.title }}">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                    style="height: 200px;">
+                    <i class="fas fa-calendar fa-3x" style="color: #6366f1; opacity: 0.3;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <span class="badge bg-primary mb-2">{{ event.category.name }}</span>
+                    <h6 class="card-title">{{ event.title|truncatewords:8 }}</h6>
+                    <p class="text-muted small">
+                        <i class="fas fa-calendar"></i> {{ event.start_datetime|date:"M d" }}<br>
+                        <i class="fas fa-map-marker-alt"></i> {{ event.city }}
+                    </p>
+                    <a href="{% url 'events:detail' event.slug %}" class="btn btn-sm btn-outline-primary w-100">
+                        View Event
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No upcoming events</h4>
+            <p class="text-muted">Check back later for new events!</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="container mb-5">
+    <div class="card bg-primary text-white p-5 text-center">
+        <h2 class="mb-3">Ready to Host Your Own Event?</h2>
+        <p class="lead mb-4">Create and manage events with our easy-to-use platform</p>
+        <div>
+            <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg me-2">
+                <i class="fas fa-user-plus"></i> Sign Up as Host
+            </a>
+            <a href="{% url 'events:browse' %}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-compass"></i> Explore Events
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base/base.html' %}
+{% block title %}Analytics - {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h2>Event Analytics - {{ event.title }}</h2>
+    <div class="alert alert-info">
+        Detailed analytics will be available in Phase 2
+    </div>
+    <a href="{% url 'events:my_events' %}" class="btn btn-secondary">Back to Events</a>
+</div>
+{% endblock %}

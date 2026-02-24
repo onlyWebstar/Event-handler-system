@@ -1,0 +1,41 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ category.name }} Events - EventTicker{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <h1 class="mb-4"><i class="{{ category.icon }}" style="color: #6366f1;"></i>{{ category.name }}</h1>
+    <p class="text-muted">{{ category.description }}</p>
+    
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-md-3">
+            <div class="card event-card h-100">
+                <a href="{% url 'events:detail' event.slug %}">
+                    {% if event.banner_image %}
+                    <img src="{{ event.banner_image.url }}" class="card-img-top" alt="{{ event.title }}">
+                    {% else %}
+                    <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                        style="height: 200px;">
+                        <i class="fas fa-calendar fa-3x" style="color: #6366f1; opacity: 0.3;"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <h6 class="card-title">{{ event.title|truncatewords:8 }}</h6>
+                    <p class="text-muted small">
+                        <i class="fas fa-calendar"></i> {{ event.start_datetime|date:"M d" }}<br>
+                        <i class="fas fa-map-marker-alt"></i> {{ event.city }}
+                    </p>
+                    <a href="{% url 'events:detail' event.slug %}" 
+                       class="btn btn-sm btn-outline-primary w-100">View Event</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h4 class="text-muted">No events in this category yet</h4>
+            <a href="{% url 'events:browse' %}" class="btn btn-primary">Browse All Events</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

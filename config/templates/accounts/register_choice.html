@@ -1,0 +1,98 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Sign Up - EventTicker{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold">Join EventTicker</h1>
+        <p class="lead text-muted">Choose how you want to get started</p>
+    </div>
+
+    <div class="row justify-content-center g-4">
+        <!-- Attendee Registration -->
+        <div class="col-md-5">
+            <div class="card h-100 shadow-lg border-0">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-user fa-5x text-primary"></i>
+                    </div>
+                    <h3 class="card-title mb-3">I'm an Attendee</h3>
+                    <p class="text-muted mb-4">
+                        Discover and attend amazing events. Purchase tickets, save favorites, 
+                        and manage your event experiences.
+                    </p>
+                    
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Browse and search events
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Purchase tickets easily
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Save favorite events
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Rate and review events
+                        </li>
+                    </ul>
+                    
+                    <a href="{% url 'accounts:register_attendee' %}" class="btn btn-primary btn-lg w-100">
+                        Sign Up as Attendee
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Host Registration -->
+        <div class="col-md-5">
+            <div class="card h-100 shadow-lg border-0">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-calendar-plus fa-5x text-success"></i>
+                    </div>
+                    <h3 class="card-title mb-3">I'm a Host</h3>
+                    <p class="text-muted mb-4">
+                        Create and manage events. Track ticket sales, manage attendees, 
+                        and grow your audience.
+                    </p>
+                    
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Create unlimited events
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Manage ticket sales
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Track analytics
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Validate tickets on-site
+                        </li>
+                    </ul>
+                    
+                    <a href="{% url 'accounts:register_host' %}" class="btn btn-success btn-lg w-100">
+                        Sign Up as Host
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+<div class="text-center mt-5">
+        <p class="text-muted">
+            Already have an account? 
+            <a href="{% url 'accounts:login' %}" class="fw-bold">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

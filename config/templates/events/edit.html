@@ -1,0 +1,347 @@
+{% extends 'base/base.html' %}
+{% block title %}Edit {{ event.title }} - EventTicker{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        border-left: 4px solid #6366f1;
+        padding-left: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    .form-section-title {
+        color: #6366f1;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 1.25rem;
+    }
+    .image-upload-area {
+        border: 2px dashed #d1d5db;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .image-upload-area:hover {
+        border-color: #6366f1;
+        background: #f5f3ff;
+    }
+    .step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: #6366f1;
+        color: white;
+        border-radius: 50%;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-right: 0.5rem;
+        flex-shrink: 0;
+    }
+    .status-pill {
+        display: inline-block;
+        padding: 0.35rem 0.9rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <!-- Page Header -->
+            <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
+                <div>
+                    <h1 class="fw-bold mb-1">Edit Event</h1>
+                    <p class="text-muted mb-0">{{ event.title }}</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Current status badge -->
+                    {% if event.status == 'PUBLISHED' %}
+                    <span class="status-pill bg-success text-white">
+                        <i class="fas fa-circle-check me-1"></i>Published
+                    </span>
+                    {% elif event.status == 'DRAFT' %}
+                    <span class="status-pill bg-secondary text-white">
+                        <i class="fas fa-file me-1"></i>Draft
+                    </span>
+                    {% elif event.status == 'CANCELED' %}
+                    <span class="status-pill bg-danger text-white">
+                        <i class="fas fa-ban me-1"></i>Cancelled
+                    </span>
+                    {% elif event.status == 'COMPLETED' %}
+                    <span class="status-pill bg-info text-white">
+                        <i class="fas fa-flag-checkered me-1"></i>Completed
+                    </span>
+                    {% endif %}
+                    <a href="{% url 'events:detail' event.slug %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>View Event
+                    </a>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- SECTION 1: Basic Info -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="form-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <span class="step-badge">1</span>
+                                <p class="form-section-title mb-0">Basic Information</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="title" class="form-label fw-semibold">
+                                    Event Title <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="title"
+                                       name="title" value="{{ event.title }}"
+                                       required maxlength="255">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label fw-semibold">
+                                    Description <span class="text-danger">*</span>
+                                </label>
+                                <textarea class="form-control" id="description" name="description"
+                                          rows="5" required>{{ event.description }}</textarea>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="category" class="form-label fw-semibold">Category</label>
+                                    <select class="form-select" id="category" name="category">
+                                        <option value="">Select a category...</option>
+                                        {% for cat in categories %}
+                                        <option value="{{ cat.id }}"
+                                            {% if event.category_id == cat.id %}selected{% endif %}>
+                                            {{ cat.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="event_type" class="form-label fw-semibold">Event Format</label>
+                                    <select class="form-select" id="event_type" name="event_type">
+                                        <option value="IN_PERSON" {% if event.event_type == 'IN_PERSON' %}selected{% endif %}>In-Person</option>
+                                        <option value="VIRTUAL"   {% if event.event_type == 'VIRTUAL'   %}selected{% endif %}>Virtual / Online</option>
+                                        <option value="HYBRID"    {% if event.event_type == 'HYBRID'    %}selected{% endif %}>Hybrid</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: Date & Venue -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="form-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <span class="step-badge">2</span>
+                                <p class="form-section-title mb-0">Date & Location</p>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="start_datetime" class="form-label fw-semibold">
+                                        Start Date & Time <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="datetime-local" class="form-control"
+                                           id="start_datetime" name="start_datetime"
+                                           value="{{ event.start_datetime|date:'Y-m-d\TH:i' }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="end_datetime" class="form-label fw-semibold">
+                                        End Date & Time <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="datetime-local" class="form-control"
+                                           id="end_datetime" name="end_datetime"
+                                           value="{{ event.end_datetime|date:'Y-m-d\TH:i' }}" required>
+                                </div>
+                            </div>
+
+                            <div id="venue_fields">
+                                <div class="mb-3">
+                                    <label for="venue_name" class="form-label fw-semibold">Venue Name</label>
+                                    <input type="text" class="form-control" id="venue_name"
+                                           name="venue_name" value="{{ event.venue_name }}">
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="city" class="form-label fw-semibold">City</label>
+                                        <input type="text" class="form-control" id="city"
+                                               name="city" value="{{ event.city }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="country" class="form-label fw-semibold">Country</label>
+                                        <input type="text" class="form-control" id="country"
+                                               name="country" value="{{ event.country }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: Capacity & Pricing -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="form-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <span class="step-badge">3</span>
+                                <p class="form-section-title mb-0">Capacity & Pricing</p>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="total_capacity" class="form-label fw-semibold">
+                                        Total Capacity <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" class="form-control" id="total_capacity"
+                                           name="total_capacity" min="1"
+                                           value="{{ event.total_capacity }}" required>
+                                </div>
+                                <div class="col-md-6 d-flex align-items-end pb-2">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                               id="is_free" name="is_free"
+                                               {% if event.is_free %}checked{% endif %}>
+                                        <label class="form-check-label fw-semibold" for="is_free">
+                                            This is a free event
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status control -->
+                            <div class="mb-0">
+                                <label for="status" class="form-label fw-semibold">Event Status</label>
+                                <select class="form-select" id="status" name="status">
+                                    <option value="DRAFT"     {% if event.status == 'DRAFT'     %}selected{% endif %}>Draft — not visible to public</option>
+                                    <option value="PUBLISHED" {% if event.status == 'PUBLISHED' %}selected{% endif %}>Published — live and accepting tickets</option>
+                                    <option value="CANCELED"  {% if event.status == 'CANCELED'  %}selected{% endif %}>Cancelled</option>
+                                </select>
+                                <div class="form-text">
+                                    Set to <strong>Published</strong> when you're ready for attendees to find and buy tickets.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: Banner Image -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="form-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <span class="step-badge">4</span>
+                                <p class="form-section-title mb-0">Banner Image</p>
+                            </div>
+
+                            {% if event.banner_image %}
+                            <div class="mb-3">
+                                <p class="form-label fw-semibold mb-2">Current Banner</p>
+                                <img src="{{ event.banner_image.url }}" id="banner_preview"
+                                     class="rounded" style="max-height: 220px; width: 100%; object-fit: cover;">
+                            </div>
+                            <p class="text-muted small mb-2">Upload a new image to replace the current one:</p>
+                            {% else %}
+                            <label for="banner_image" class="w-100">
+                                <div class="image-upload-area" id="upload_area">
+                                    <i class="fas fa-cloud-upload-alt fa-3x mb-3" style="color: #6366f1; opacity: 0.6;"></i>
+                                    <p class="fw-semibold mb-1">Click to upload a banner image</p>
+                                    <p class="text-muted small mb-0">Recommended: 1200 × 630px · JPG or PNG</p>
+                                </div>
+                            </label>
+                            <img id="banner_preview" alt="Banner preview"
+                                 class="rounded mt-2" style="display:none; max-height:220px; width:100%; object-fit:cover;">
+                            {% endif %}
+                            <input type="file" class="{% if event.banner_image %}form-control mt-1{% else %}d-none{% endif %}"
+                                   id="banner_image" name="banner_image" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="card mb-4 border-danger border-opacity-50">
+                    <div class="card-body p-4">
+                        <h6 class="text-danger fw-bold mb-3">
+                            <i class="fas fa-exclamation-triangle me-1"></i> Danger Zone
+                        </h6>
+                        <p class="text-muted small mb-3">
+                            Deleting an event is permanent and cannot be undone.
+                            All associated ticket types will also be removed.
+                        </p>
+                        <a href="{% url 'events:delete' event.slug %}"
+                           class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-trash me-1"></i> Delete This Event
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Submit Row -->
+                <div class="d-flex gap-3 justify-content-end">
+                    <a href="{% url 'events:detail' event.slug %}" class="btn btn-outline-secondary px-4">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary px-5">
+                        <i class="fas fa-save me-1"></i> Save Changes
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Banner image new-file preview
+    const bannerInput = document.getElementById('banner_image');
+    const bannerPreview = document.getElementById('banner_preview');
+    const uploadArea = document.getElementById('upload_area');
+
+    if (bannerInput) {
+        bannerInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    bannerPreview.src = e.target.result;
+                    bannerPreview.style.display = 'block';
+                    if (uploadArea) uploadArea.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Show/hide venue fields
+    const eventTypeSelect = document.getElementById('event_type');
+    const venueFields = document.getElementById('venue_fields');
+
+    function toggleVenueFields() {
+        if (eventTypeSelect.value === 'VIRTUAL') {
+            venueFields.style.opacity = '0.4';
+            venueFields.style.pointerEvents = 'none';
+        } else {
+            venueFields.style.opacity = '1';
+            venueFields.style.pointerEvents = 'auto';
+        }
+    }
+    eventTypeSelect.addEventListener('change', toggleVenueFields);
+    toggleVenueFields();
+</script>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Host Dashboard - EventTicker{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h1 class="mb-4">
+        <i class="fas fa-dashboard"></i> Host Dashboard
+    </h1>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar fa-3x mb-2"></i>
+                    <h3>{{ total_events|default:0 }}</h3>
+                    <p class="mb-0">Total Events</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-ticket fa-3x mb-2"></i>
+                    <h3>{{ user.host_profile.total_tickets_sold }}</h3>
+                    <p class="mb-0">Tickets Sold</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-star fa-3x mb-2"></i>
+                    <h3>{{ user.host_profile.rating }}</h3>
+                    <p class="mb-0">Average Rating</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-3x mb-2"></i>
+                    <h3>0</h3>
+                    <p class="mb-0">Total Attendees</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Events -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-calendar-alt"></i> My Recent Events</h4>
+            <a href="{% url 'events:my_events' %}" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="card-body">
+            {% if events %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Tickets Sold</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'events:detail' event.slug %}">
+                                    {{ event.title }}
+                                </a>
+                            </td>
+                            <td>{{ event.start_datetime|date:"M d, Y" }}</td>
+                            <td>
+                                {% if event.status == 'PUBLISHED' %}
+                                <span class="badge bg-success">Published</span>
+                                {% elif event.status == 'DRAFT' %}
+                                <span class="badge bg-secondary">Draft</span>
+                                {% elif event.status == 'CANCELLED' %}
+                                <span class="badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ event.tickets_sold }}/{{ event.total_capacity }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'events:edit' event.slug %}" 
+                                       class="btn btn-outline-primary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'analytics:event' event.slug %}" 
+                                       class="btn btn-outline-info" title="Analytics">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-plus fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No events yet</h5>
+                <p class="text-muted">Create your first event and start selling tickets!</p>
+                <a href="{% url 'events:create' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus"></i> Create Event
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-plus-circle fa-3x text-success mb-3"></i>
+                    <h5>Create Event</h5>
+                    <p class="text-muted">Start planning a new event</p>
+                    <a href="{% url 'events:create' %}" class="btn btn-success">Create Now</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                    <h5>Analytics</h5>
+                    <p class="text-muted">View your performance metrics</p>
+                    <a href="{% url 'analytics:dashboard' %}" class="btn btn-primary">View Analytics</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-qrcode fa-3x text-info mb-3"></i>
+                    <h5>Validate Tickets</h5>
+                    <p class="text-muted">Scan tickets at your events</p>
+                    <a href="{% url 'tickets:validate' %}" class="btn btn-info">Start Scanning</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

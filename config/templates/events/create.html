@@ -1,0 +1,310 @@
+{% extends 'base/base.html' %}
+{% block title %}Create Event - EventTicker{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        border-left: 4px solid #6366f1;
+        padding-left: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    .form-section-title {
+        color: #6366f1;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 1.25rem;
+    }
+    .image-upload-area {
+        border: 2px dashed #d1d5db;
+        border-radius: 12px;
+        padding: 2.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .image-upload-area:hover {
+        border-color: #6366f1;
+        background: #f5f3ff;
+    }
+    #banner_preview {
+        display: none;
+        max-height: 250px;
+        object-fit: cover;
+        border-radius: 10px;
+        width: 100%;
+        margin-top: 1rem;
+    }
+    .ticket-type-row {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        position: relative;
+    }
+    .step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: #6366f1;
+        color: white;
+        border-radius: 50%;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-right: 0.5rem;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <!-- Page Header -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div>
+                    <h1 class="fw-bold mb-1">Create a New Event</h1>
+                    <p class="text-muted mb-0">Fill in the details below to publish your event.</p>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" id="createEventForm">
+                {% csrf_token %}
+
+                <!-- SECTION 1: Basic Info -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="form-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <span class="step-badge">1</span>
+                                <p class="form-section-title mb-0">Basic Information</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="title" class="form-label fw-semibold">
+                                    Event Title <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="title"
+                                       name="title" placeholder="Give your event a clear, catchy title"
+                                       required maxlength="255">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label fw-semibold">
+                                    Description <span class="text-danger">*</span>
+                                </label>
+                                <textarea class="form-control" id="description" name="description"
+                                          rows="5" required
+                                          placeholder="Describe your event — what to expect, who should attend, what's included..."></textarea>
+                                <div class="form-text">Be detailed. A great description drives more ticket sales.</div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="category" class="form-label fw-semibold">
+                                        Category <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="category" name="category" required>
+                                        <option value="">Select a category...</option>
+                                        {% for cat in categories %}
+                                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="event_type" class="form-label fw-semibold">
+                                        Event Format <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="event_type" name="event_type" required>
+                                        <option value="IN_PERSON">In-Person</option>
+                                        <option value="VIRTUAL">Virtual / Online</option>
+                                        <option value="HYBRID">Hybrid</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: Date & Venue -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="form-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <span class="step-badge">2</span>
+                                <p class="form-section-title mb-0">Date & Location</p>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="start_datetime" class="form-label fw-semibold">
+                                        Start Date & Time <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="datetime-local" class="form-control"
+                                           id="start_datetime" name="start_datetime" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="end_datetime" class="form-label fw-semibold">
+                                        End Date & Time <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="datetime-local" class="form-control"
+                                           id="end_datetime" name="end_datetime" required>
+                                </div>
+                            </div>
+
+                            <!-- Venue fields shown/hidden by event_type -->
+                            <div id="venue_fields">
+                                <div class="mb-3">
+                                    <label for="venue_name" class="form-label fw-semibold">Venue Name</label>
+                                    <input type="text" class="form-control" id="venue_name"
+                                           name="venue_name" placeholder="e.g. The Grand Hall, Madison Square Garden">
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="city" class="form-label fw-semibold">City</label>
+                                        <input type="text" class="form-control" id="city"
+                                               name="city" placeholder="City">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="country" class="form-label fw-semibold">Country</label>
+                                        <input type="text" class="form-control" id="country"
+                                               name="country" placeholder="Country">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: Capacity & Pricing -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="form-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <span class="step-badge">3</span>
+                                <p class="form-section-title mb-0">Capacity & Pricing</p>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="total_capacity" class="form-label fw-semibold">
+                                        Total Capacity <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" class="form-control" id="total_capacity"
+                                           name="total_capacity" min="1" required
+                                           placeholder="Maximum number of attendees">
+                                </div>
+                                <div class="col-md-6 d-flex align-items-end pb-2">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                               id="is_free" name="is_free">
+                                        <label class="form-check-label fw-semibold" for="is_free">
+                                            This is a free event
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info border-0 py-2 px-3 small mb-0">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Ticket types and pricing are set up after creating the event, from the event edit page.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: Banner Image -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="form-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <span class="step-badge">4</span>
+                                <p class="form-section-title mb-0">Banner Image</p>
+                            </div>
+
+                            <label for="banner_image" class="w-100">
+                                <div class="image-upload-area" id="upload_area">
+                                    <i class="fas fa-cloud-upload-alt fa-3x mb-3" style="color: #6366f1; opacity: 0.6;"></i>
+                                    <p class="fw-semibold mb-1">Click to upload a banner image</p>
+                                    <p class="text-muted small mb-0">Recommended: 1200 × 630px · JPG or PNG · Max 5 MB</p>
+                                </div>
+                            </label>
+                            <input type="file" class="d-none" id="banner_image" name="banner_image"
+                                   accept="image/*">
+                            <img id="banner_preview" alt="Banner preview">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Row -->
+                <div class="d-flex gap-3 justify-content-end">
+                    <a href="{% url 'events:my_events' %}" class="btn btn-outline-secondary px-4">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </a>
+                    <button type="submit" name="action" value="draft" class="btn btn-outline-primary px-4">
+                        <i class="fas fa-save me-1"></i> Save as Draft
+                    </button>
+                    <button type="submit" name="action" value="publish" class="btn btn-success px-5">
+                        <i class="fas fa-rocket me-1"></i> Create Event
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Banner image preview
+    const bannerInput = document.getElementById('banner_image');
+    const bannerPreview = document.getElementById('banner_preview');
+    const uploadArea = document.getElementById('upload_area');
+
+    bannerInput.addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                bannerPreview.src = e.target.result;
+                bannerPreview.style.display = 'block';
+                uploadArea.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Show/hide venue fields based on event type
+    const eventTypeSelect = document.getElementById('event_type');
+    const venueFields = document.getElementById('venue_fields');
+
+    function toggleVenueFields() {
+        if (eventTypeSelect.value === 'VIRTUAL') {
+            venueFields.style.opacity = '0.4';
+            venueFields.style.pointerEvents = 'none';
+        } else {
+            venueFields.style.opacity = '1';
+            venueFields.style.pointerEvents = 'auto';
+        }
+    }
+    eventTypeSelect.addEventListener('change', toggleVenueFields);
+    toggleVenueFields();
+
+    // Ensure end date is after start date
+    const startInput = document.getElementById('start_datetime');
+    const endInput = document.getElementById('end_datetime');
+    startInput.addEventListener('change', function () {
+        if (endInput.value && endInput.value < this.value) {
+            endInput.value = this.value;
+        }
+        endInput.min = this.value;
+    });
+</script>
+{% endblock %}

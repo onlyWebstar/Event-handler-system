@@ -1,0 +1,44 @@
+# Core Django
+Django==5.0.1
+djangorestframework==3.14.0
+
+# Database
+psycopg2-binary==2.9.9
+
+# Environment variables
+python-decouple==3.8
+
+# Image handling
+Pillow==10.2.0
+
+# QR Code generation
+qrcode==7.4.2
+
+# Payment processing
+stripe==8.0.0
+
+# Email
+django-anymail==10.2
+
+# Time zone support
+pytz==2024.1
+
+# CORS headers for API
+django-cors-headers==4.3.1
+
+# Password validation
+django-password-validators==1.7.1
+
+# Admin interface enhancement
+django-admin-interface==0.28.0
+
+# Celery for background tasks
+celery==5.3.6
+redis==5.0.1
+
+# Development tools
+django-debug-toolbar==4.3.0
+faker==22.6.0
+
+# API documentation
+drf-spectacular==0.27.1
